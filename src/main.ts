@@ -1,6 +1,9 @@
 import { arNum, escapeHtml, imgSrc, loadExhibit, type Exhibit } from "./api";
 import { DEMO_EXHIBIT } from "./demo";
 import type { GalleryHandle, MoveKey } from "./gallery";
+import { applyTheme } from "./theme";
+
+applyTheme(undefined);
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -23,6 +26,7 @@ function countLabel(n: number) {
 
 function renderWelcome() {
   const { settings: s, artworks } = exhibit;
+  applyTheme(s.theme);
   document.title = `${s.exhibitTitle} | ${s.schoolName || "معرض الفنون البصرية"}`;
   $("welcome-title").textContent = s.exhibitTitle;
   $("welcome-subtitle").textContent = s.subtitle;

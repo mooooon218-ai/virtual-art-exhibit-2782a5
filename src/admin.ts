@@ -1,4 +1,7 @@
 import { api, arNum, escapeHtml, imgSrc, type Artwork, type Settings } from "./api";
+import { applyTheme, DEFAULT_THEME, isHexColor, normalizeTheme, THEME_KEYS, type Theme } from "./theme";
+
+applyTheme(undefined);
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -114,8 +117,85 @@ async function showDashboard() {
   $("login-view").hidden = true;
   $("dash-view").hidden = false;
   fillSettings();
+  fillTheme();
   renderList();
 }
+
+/* ---------------- appearance ---------------- */
+
+const THEME_LABELS = {
+  background: "الخلفية",
+  primary: "الأزرار والعناوين",
+  accent: "الإطارات والزخارف",
+  text: "النصوص",
+};
+
+function fillTheme() {
+  const theme = normalizeTheme(settings.theme);
+  $("theme-fields").innerHTML = THEME_KEYS.map((key) => `
+    <div class="theme-field">
+      <label for="theme-${key}">${THEME_LABELS[key]}</label>
+      <div class="theme-field__inputs">
+        <input type="color" data-theme-color="${key}" value="${theme[key]}" aria-label="اختيار لون ${THEME_LABELS[key]}" />
+        <input id="theme-${key}" name="${key}" data-theme-code="${key}" value="${theme[key]}" dir="ltr"
+          required pattern="#[0-9A-Fa-f]{6}" maxlength="7" spellcheck="false" autocomplete="off"
+          title="رمز من ست خانات مثل #163D4A" />
+      </div>
+    </div>`).join("");
+  $("theme-status").textContent = "";
+  applyTheme(theme);
+}
+
+function readTheme(): Theme {
+  return Object.fromEntries(new FormData($<HTMLFormElement>("theme-form"))) as unknown as Theme;
+}
+
+$("theme-fields").addEventListener("input", (event) => {
+  const input = event.target as HTMLInputElement;
+  const key = input.dataset.themeColor ?? input.dataset.themeCode;
+  if (!key || !isHexColor(input.value)) return;
+  const selector = input.dataset.themeColor ? `[data-theme-code="${key}"]` : `[data-theme-color="${key}"]`;
+  $<HTMLFormElement>("theme-form").querySelector<HTMLInputElement>(selector)!.value = input.value;
+  applyTheme(readTheme());
+  $("theme-status").textContent = "معاينة غير محفوظة. اضغطي «حفظ الألوان» لاعتمادها.";
+});
+
+$("theme-reset").addEventListener("click", () => {
+  for (const key of THEME_KEYS) {
+    $<HTMLInputElement>(`theme-${key}`).value = DEFAULT_THEME[key];
+    $("theme-fields").querySelector<HTMLInputElement>(`[data-theme-color="${key}"]`)!.value = DEFAULT_THEME[key];
+  }
+  applyTheme(DEFAULT_THEME);
+  $("theme-status").textContent = "تمت معاينة الألوان المقترحة. اضغطي «حفظ الألوان» لاعتمادها.";
+});
+
+$("theme-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const form = event.currentTarget as HTMLFormElement;
+  const theme = normalizeTheme(readTheme());
+  const button = form.querySelector<HTMLButtonElement>("button[type=submit]")!;
+  button.disabled = true;
+  try {
+    const saved = await api<Theme>("/api/theme", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(theme),
+    });
+    settings.theme = saved;
+    // Preserve any edits made while the save request was running.
+    const current = readTheme();
+    const unchanged = THEME_KEYS.every((key) => current[key].toUpperCase() === theme[key]);
+    $("theme-status").textContent = unchanged
+      ? "تم حفظ الألوان. افتحي المعرض أو أعيدي تحميله لمشاهدتها."
+      : "تم حفظ الألوان المرسلة. لديكِ تعديلات أحدث تحتاج إلى الحفظ.";
+    toast("تم حفظ الألوان بنجاح ✓");
+  } catch (error) {
+    $("theme-status").textContent = "تعذّر حفظ الألوان. المعاينة الحالية غير محفوظة.";
+    toast((error as Error).message, true);
+  } finally {
+    button.disabled = false;
+  }
+});
 
 function fillSettings() {
   const form = $<HTMLFormElement>("settings-form");
