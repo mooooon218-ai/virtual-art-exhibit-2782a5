@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { normalizeTheme, mixColor, foregroundColor, type Theme } from "./theme";
 import { imgSrc, type Artwork, type Settings } from "./api";
 
 export type MoveKey = "forward" | "back" | "turnLeft" | "turnRight";
@@ -30,15 +31,7 @@ const ART_MAX_W = 2.7;
 const ART_MAX_H = 1.95;
 const VIEW_DIST = 3.3;
 
-const COLORS = {
-  plaster: 0xf1e7d6,
-  niche: 0xe8dac2,
-  trim: 0xdcc6a0,
-  stone: 0xc9b08a,
-  wood: 0x4e301b,
-  frame: 0x3a2414,
-  brass: 0xb48a4a,
-};
+
 
 /* ---------------- procedural textures ---------------- */
 
@@ -64,7 +57,7 @@ function noise(ctx: CanvasRenderingContext2D, w: number, h: number, amount: numb
 
 const plasterTexture = () =>
   canvasTexture(512, 512, (ctx) => {
-    ctx.fillStyle = "#f1e7d6";
+    ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, 512, 512);
     for (let i = 0; i < 90; i++) {
       const g = ctx.createRadialGradient(Math.random() * 512, Math.random() * 512, 0, Math.random() * 512, Math.random() * 512, 120);
@@ -76,14 +69,13 @@ const plasterTexture = () =>
     noise(ctx, 512, 512, 0.05, 9000);
   });
 
-const floorTexture = () =>
+const floorTexture = (theme: Theme) =>
   canvasTexture(1024, 1024, (ctx) => {
     const n = 4;
     const s = 1024 / n;
     for (let y = 0; y < n; y++)
       for (let x = 0; x < n; x++) {
-        const tone = 205 + Math.random() * 18;
-        ctx.fillStyle = `rgb(${tone},${tone - 16},${tone - 40})`;
+        ctx.fillStyle = mixColor(theme.background, theme.text, 0.06 + Math.random() * 0.07);
         ctx.fillRect(x * s, y * s, s, s);
         for (let v = 0; v < 6; v++) {
           ctx.strokeStyle = `rgba(150,120,80,${0.05 + Math.random() * 0.06})`;
@@ -104,47 +96,47 @@ const floorTexture = () =>
   });
 
 // Omani-style carpet runner: deep red field, geometric diamonds and border bands.
-const rugTexture = () =>
+const rugTexture = (theme: Theme) =>
   canvasTexture(256, 1024, (ctx) => {
-    ctx.fillStyle = "#7a2421";
+    ctx.fillStyle = theme.primary;
     ctx.fillRect(0, 0, 256, 1024);
     const band = (x: number, w: number, c: string) => { ctx.fillStyle = c; ctx.fillRect(x, 0, w, 1024); };
-    band(0, 22, "#2e1a12"); band(234, 22, "#2e1a12");
-    band(22, 8, "#d8b46a"); band(226, 8, "#d8b46a");
-    band(38, 6, "#1f3e3b"); band(212, 6, "#1f3e3b");
+    band(0, 22, theme.text); band(234, 22, theme.text);
+    band(22, 8, theme.accent); band(226, 8, theme.accent);
+    band(38, 6, mixColor(theme.primary, "#000000", 0.2)); band(212, 6, mixColor(theme.primary, "#000000", 0.2));
     for (let y = 0; y < 1024; y += 128) {
       ctx.save();
       ctx.translate(128, y + 64);
-      for (const [size, col] of [[52, "#d8b46a"], [38, "#1f3e3b"], [24, "#f1e4c8"], [10, "#7a2421"]] as const) {
+      for (const [size, col] of [[52, theme.accent], [38, mixColor(theme.primary, "#000000", 0.2)], [24, theme.background], [10, theme.primary]] as const) {
         ctx.fillStyle = col;
         ctx.beginPath(); ctx.moveTo(0, -size); ctx.lineTo(size * 0.8, 0); ctx.lineTo(0, size); ctx.lineTo(-size * 0.8, 0); ctx.closePath(); ctx.fill();
       }
       ctx.restore();
-      ctx.fillStyle = "#f1e4c8";
+      ctx.fillStyle = theme.background;
       for (let x = 56; x < 200; x += 16) ctx.fillRect(x, y + 2, 6, 6);
     }
-    for (let x = 22; x < 234; x += 12) for (const y of [0, 1018]) { ctx.fillStyle = "#d8b46a"; ctx.fillRect(x, y, 6, 6); }
+    for (let x = 22; x < 234; x += 12) for (const y of [0, 1018]) { ctx.fillStyle = theme.accent; ctx.fillRect(x, y, 6, 6); }
     noise(ctx, 256, 1024, 0.08, 5000);
   });
 
 // Carved frieze with stepped crenellation motif (common on Omani forts and houses).
-const friezeTexture = () =>
+const friezeTexture = (theme: Theme) =>
   canvasTexture(512, 128, (ctx) => {
-    ctx.fillStyle = "#e3d1b1";
+    ctx.fillStyle = mixColor(theme.background, theme.accent, 0.15);
     ctx.fillRect(0, 0, 512, 128);
-    ctx.fillStyle = "#b8976a";
+    ctx.fillStyle = theme.accent;
     ctx.fillRect(0, 0, 512, 10);
     ctx.fillRect(0, 118, 512, 10);
     const step = 64;
     for (let x = 0; x < 512; x += step) {
-      ctx.fillStyle = "#8a5a36";
+      ctx.fillStyle = theme.accent;
       ctx.beginPath();
       ctx.moveTo(x + 8, 104); ctx.lineTo(x + 8, 78); ctx.lineTo(x + 18, 78); ctx.lineTo(x + 18, 58); ctx.lineTo(x + 28, 58);
       ctx.lineTo(x + 28, 36); ctx.lineTo(x + 36, 36); ctx.lineTo(x + 36, 58); ctx.lineTo(x + 46, 58); ctx.lineTo(x + 46, 78);
       ctx.lineTo(x + 56, 78); ctx.lineTo(x + 56, 104); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = "#f3e7d2";
+      ctx.fillStyle = theme.background;
       ctx.beginPath(); ctx.arc(x + 32, 82, 6, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#2f5d5a";
+      ctx.fillStyle = theme.primary;
       ctx.save(); ctx.translate(x + 32 + step / 2, 30); ctx.rotate(Math.PI / 4); ctx.fillRect(-6, -6, 12, 12); ctx.restore();
     }
     noise(ctx, 512, 128, 0.05, 1500);
@@ -193,27 +185,27 @@ function wrapLines(ctx: CanvasRenderingContext2D, text: string, maxW: number, ma
   return lines;
 }
 
-function labelTexture(art: Artwork, n: number) {
+function labelTexture(art: Artwork, n: number, theme: Theme) {
   return canvasTexture(640, 220, (ctx) => {
-    ctx.fillStyle = "#fbf6ec";
+    ctx.fillStyle = theme.background;
     ctx.fillRect(0, 0, 640, 220);
-    ctx.strokeStyle = "#b48a4a";
+    ctx.strokeStyle = theme.accent;
     ctx.lineWidth = 4;
     ctx.strokeRect(10, 10, 620, 200);
     ctx.direction = "rtl";
     ctx.textAlign = "right";
-    ctx.fillStyle = "#b48a4a";
+    ctx.fillStyle = theme.accent;
     ctx.font = "700 30px 'IBM Plex Sans Arabic', sans-serif";
     ctx.fillText(String(n), 600, 62);
-    ctx.fillStyle = "#7a2e2a";
+    ctx.fillStyle = theme.primary;
     ctx.font = "700 50px Amiri, serif";
     const title = wrapLines(ctx, art.title, 520, 1)[0] ?? "";
     ctx.fillText(title, 560, 66);
-    ctx.fillStyle = "#3a2414";
+    ctx.fillStyle = theme.text;
     ctx.font = "500 34px 'IBM Plex Sans Arabic', sans-serif";
     ctx.fillText(wrapLines(ctx, art.studentName, 560, 1)[0] ?? "", 600, 128);
     if (art.grade) {
-      ctx.fillStyle = "#6f6152";
+      ctx.fillStyle = mixColor(theme.text, theme.background, 0.2);
       ctx.font = "400 28px 'IBM Plex Sans Arabic', sans-serif";
       ctx.fillText(art.grade, 600, 176);
     }
@@ -221,41 +213,43 @@ function labelTexture(art: Artwork, n: number) {
 }
 
 function plaqueTexture(settings: Settings) {
+  const theme = normalizeTheme(settings.theme);
+  const foreground = foregroundColor(theme.primary);
   return canvasTexture(1024, 640, (ctx) => {
     const g = ctx.createLinearGradient(0, 0, 0, 640);
-    g.addColorStop(0, "#5a3a22");
-    g.addColorStop(1, "#3a2414");
+    g.addColorStop(0, theme.primary);
+    g.addColorStop(1, mixColor(theme.primary, "#000000", 0.16));
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, 1024, 640);
-    ctx.strokeStyle = "#c9a160";
+    ctx.strokeStyle = foreground;
     ctx.lineWidth = 6;
     ctx.strokeRect(24, 24, 976, 592);
     ctx.lineWidth = 2;
     ctx.strokeRect(40, 40, 944, 560);
     ctx.direction = "rtl";
     ctx.textAlign = "center";
-    ctx.fillStyle = "#e9d3a4";
+    ctx.fillStyle = foreground;
     ctx.font = "500 40px 'IBM Plex Sans Arabic', sans-serif";
     ctx.fillText(settings.schoolName, 512, 140);
-    ctx.fillStyle = "#fff4dd";
+    ctx.fillStyle = foreground;
     ctx.font = "700 128px Amiri, serif";
     ctx.fillText(settings.exhibitTitle, 512, 310);
-    ctx.fillStyle = "#e9d3a4";
+    ctx.fillStyle = foreground;
     ctx.font = "400 36px 'IBM Plex Sans Arabic', sans-serif";
     wrapLines(ctx, settings.subtitle, 820, 2).forEach((l, i) => ctx.fillText(l, 512, 400 + i * 52));
     if (settings.teacherName) {
       ctx.font = "600 36px 'IBM Plex Sans Arabic', sans-serif";
-      ctx.fillStyle = "#c9a160";
+      ctx.fillStyle = foreground;
       ctx.fillText("إشراف المعلمة: " + settings.teacherName, 512, 540);
     }
   });
 }
 
-function placeholderTexture() {
+function placeholderTexture(theme: Theme) {
   return canvasTexture(400, 300, (ctx) => {
-    ctx.fillStyle = "#d9c39d";
+    ctx.fillStyle = theme.background;
     ctx.fillRect(0, 0, 400, 300);
-    ctx.fillStyle = "#7a2e2a";
+    ctx.fillStyle = theme.primary;
     ctx.direction = "rtl";
     ctx.textAlign = "center";
     ctx.font = "700 34px Amiri, serif";
@@ -296,6 +290,16 @@ function loadTexture(loader: THREE.TextureLoader, url: string): Promise<THREE.Te
 
 export async function createGallery(opts: GalleryOptions): Promise<GalleryHandle> {
   const { container, artworks, settings } = opts;
+  const theme = normalizeTheme(settings.theme);
+  const COLORS = {
+    plaster: theme.background,
+    niche: mixColor(theme.background, theme.primary, 0.035),
+    trim: mixColor(theme.background, theme.accent, 0.28),
+    stone: mixColor(theme.background, theme.text, 0.18),
+    wood: theme.primary,
+    frame: theme.primary,
+    brass: theme.accent,
+  };
   const count = artworks.length;
   const bays = Math.max(3, Math.ceil(count / 2));
   const LENGTH = bays * BAY + END_SPACE * 2;
@@ -317,15 +321,15 @@ export async function createGallery(opts: GalleryOptions): Promise<GalleryHandle
   const maxAniso = renderer.capabilities.getMaxAnisotropy();
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x2a1d13);
-  scene.fog = new THREE.Fog(0x3a2a1c, 18, 60);
+  scene.background = new THREE.Color(theme.primary);
+  scene.fog = new THREE.Fog(mixColor(theme.primary, theme.background, 0.15), 18, 60);
 
   const camera = new THREE.PerspectiveCamera(isMobile ? 72 : 66, container.clientWidth / container.clientHeight, 0.05, 120);
   camera.rotation.order = "YXZ";
 
   // ---------- lights ----------
-  scene.add(new THREE.HemisphereLight(0xfff3e0, 0x8a6a48, 1.25));
-  scene.add(new THREE.AmbientLight(0xffeedd, 0.25));
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8e9396, 1.25));
+  scene.add(new THREE.AmbientLight(0xffffff, 0.25));
 
   // ---------- materials ----------
   const plasterTex = plasterTexture();
@@ -338,14 +342,14 @@ export async function createGallery(opts: GalleryOptions): Promise<GalleryHandle
   const brassMat = new THREE.MeshStandardMaterial({ color: COLORS.brass, roughness: 0.35, metalness: 0.8 });
 
   // ---------- floor, rug, ceiling ----------
-  const floorTex = floorTexture();
+  const floorTex = floorTexture(theme);
   floorTex.repeat.set(WIDTH / 2.4, LENGTH / 2.4);
   floorTex.anisotropy = maxAniso;
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(WIDTH, LENGTH), new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.45, metalness: 0.05 }));
   floor.rotation.x = -Math.PI / 2;
   scene.add(floor);
 
-  const rugTex = rugTexture();
+  const rugTex = rugTexture(theme);
   rugTex.repeat.set(1, (LENGTH - 4) / 3.2);
   rugTex.anisotropy = maxAniso;
   const rug = new THREE.Mesh(new THREE.PlaneGeometry(2.6, LENGTH - 4), new THREE.MeshStandardMaterial({ map: rugTex, roughness: 1 }));
@@ -390,7 +394,7 @@ export async function createGallery(opts: GalleryOptions): Promise<GalleryHandle
     const skirt = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.42, LENGTH), stoneMat);
     skirt.position.set(side * (WIDTH / 2 - 0.09), 0.21, 0);
     scene.add(skirt);
-    const fTex = friezeTexture();
+    const fTex = friezeTexture(theme);
     fTex.repeat.set(LENGTH / 2.2, 1);
     fTex.anisotropy = maxAniso;
     const frieze = new THREE.Mesh(new THREE.PlaneGeometry(LENGTH, 0.55), new THREE.MeshStandardMaterial({ map: fTex, roughness: 0.9 }));
@@ -470,7 +474,7 @@ export async function createGallery(opts: GalleryOptions): Promise<GalleryHandle
     g.position.set(0, 0, zStart - 0.005);
     g.rotation.y = Math.PI;
     g.add(new THREE.Mesh(archFrameGeometry(2.6, 2.9, 4.0, 0.3, 0.18), trimMat));
-    const door = new THREE.Mesh(new THREE.ShapeGeometry(archShape(2.6, 2.9, 4.0), 24), new THREE.MeshStandardMaterial({ color: 0x5a3720, roughness: 0.7 }));
+    const door = new THREE.Mesh(new THREE.ShapeGeometry(archShape(2.6, 2.9, 4.0), 24), new THREE.MeshStandardMaterial({ color: theme.primary, roughness: 0.7 }));
     door.position.z = 0.01;
     g.add(door);
     const studGeo = new THREE.SphereGeometry(0.035, 8, 6);
@@ -510,7 +514,7 @@ export async function createGallery(opts: GalleryOptions): Promise<GalleryHandle
   artworks.forEach((art, i) => {
     const side = i % 2 === 0 ? 1 : -1; // first painting on the right wall
     const z = bayZ(Math.floor(i / 2));
-    const tex = textures[i] ?? placeholderTexture();
+    const tex = textures[i] ?? placeholderTexture(theme);
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = maxAniso;
     const img = tex.image as { width: number; height: number } | undefined;
@@ -542,7 +546,7 @@ export async function createGallery(opts: GalleryOptions): Promise<GalleryHandle
     }
     g.add(frame, inner, canvas);
 
-    const lTex = labelTexture(art, i + 1);
+    const lTex = labelTexture(art, i + 1, theme);
     lTex.anisotropy = maxAniso;
     const label = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.2475), new THREE.MeshStandardMaterial({ map: lTex, roughness: 0.8, emissive: 0xffffff, emissiveMap: lTex, emissiveIntensity: 0.2 }));
     const labelX = w / 2 + border + 0.5; // local +x is the viewer's right when facing the wall

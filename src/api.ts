@@ -1,9 +1,12 @@
+import type { Theme } from "./theme";
+
 export interface Settings {
   exhibitTitle: string;
   subtitle: string;
   schoolName: string;
   teacherName: string;
   logoUrl: string;
+  theme?: Partial<Theme>;
 }
 
 export interface Artwork {

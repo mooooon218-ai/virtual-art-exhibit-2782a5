@@ -4,6 +4,7 @@ import { asc, eq } from "drizzle-orm";
 import { createHmac, createHash, randomUUID, timingSafeEqual } from "node:crypto";
 import { db } from "../../db/index.js";
 import { artworks, settings } from "../../db/schema.js";
+import { DEFAULT_THEME, THEME_KEYS, isHexColor, normalizeTheme } from "../../src/theme.js";
 
 const images = getStore("artwork-images");
 const COOKIE = "admin_session";
@@ -65,6 +66,7 @@ const DEFAULT_SETTINGS = {
   schoolName: "اسم المدرسة",
   teacherName: "اسم المعلمة",
   logoUrl: "",
+  theme: DEFAULT_THEME,
 };
 
 async function getSettings() {
@@ -144,6 +146,20 @@ export default async (req: Request) => {
       const key = `${Date.now()}-${randomUUID().slice(0, 8)}.${ext}`;
       await images.set(key, buf);
       return json({ url: `/api/images/${key}` }, 201);
+    }
+
+    if (path === "/api/theme" && method === "PUT") {
+      const body = await req.json();
+      if (!body || !THEME_KEYS.every((key) => isHexColor(body[key]))) {
+        return fail("أدخلي الألوان الأربعة بصيغة مثل #163D4A.");
+      }
+      const theme = normalizeTheme(body);
+      const [row] = await db
+        .insert(settings)
+        .values({ ...DEFAULT_SETTINGS, theme })
+        .onConflictDoUpdate({ target: settings.id, set: { theme, updatedAt: new Date() } })
+        .returning();
+      return json(row.theme);
     }
 
     if (path === "/api/settings" && method === "PUT") {

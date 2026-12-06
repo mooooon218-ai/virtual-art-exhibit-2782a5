@@ -1,4 +1,5 @@
-import { pgTable, serial, text, integer, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, serial, text, integer, timestamp, jsonb } from "drizzle-orm/pg-core";
+import { DEFAULT_THEME, type Theme } from "../src/theme.js";
 
 // Single-row table (id = 1) holding the exhibition and school details.
 export const settings = pgTable("settings", {
@@ -8,6 +9,7 @@ export const settings = pgTable("settings", {
   schoolName: text("school_name").notNull().default(""),
   teacherName: text("teacher_name").notNull().default(""),
   logoUrl: text("logo_url").notNull().default(""),
+  theme: jsonb().$type<Theme>().notNull().default(DEFAULT_THEME),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
