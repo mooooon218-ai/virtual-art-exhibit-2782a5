@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>لوحة إدارة المعرض | إبداعات طالباتنا</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <link rel="stylesheet" href="/src/admin.css" />
+  </head>
+  <body class="admin">
+    <!-- تسجيل الدخول -->
+    <main id="login-view" class="login" hidden>
+      <form class="login__card" id="login-form">
+        <div class="login__badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+        </div>
+        <h1>لوحة إدارة المعرض</h1>
+        <p>هذه الصفحة مخصّصة للمعلمة. أدخلي كلمة المرور لإدارة المعرض.</p>
+        <label class="field">
+          <span>كلمة المرور</span>
+          <input type="password" id="login-password" autocomplete="current-password" required />
+        </label>
+        <p class="form-error" id="login-error" role="alert"></p>
+        <button class="btn btn--primary" type="submit" id="login-submit">دخول</button>
+        <a class="login__back" href="/">العودة إلى المعرض</a>
+      </form>
+    </main>
+
+    <!-- لوحة الإدارة -->
+    <div id="dash-view" hidden>
+      <header class="topbar">
+        <div class="topbar__brand">
+          <strong>لوحة إدارة المعرض</strong>
+          <small id="top-title"></small>
+        </div>
+        <nav class="topbar__nav">
+          <a class="btn btn--ghost btn--sm" href="/" target="_blank" rel="noopener">عرض المعرض</a>
+          <button class="btn btn--ghost btn--sm" id="logout-btn" type="button">تسجيل الخروج</button>
+        </nav>
+      </header>
+
+      <main class="dash">
+        <section class="panel" aria-labelledby="settings-h">
+          <div class="panel__head">
+            <div>
+              <h2 id="settings-h">بيانات المعرض والمدرسة</h2>
+              <p>تظهر هذه البيانات في الصفحة الترحيبية وعلى لوحة القاعة.</p>
+            </div>
+          </div>
+          <form id="settings-form" class="settings-grid">
+            <div class="logo-edit">
+              <div class="logo-slot" id="logo-preview"></div>
+              <div class="logo-edit__actions">
+                <label class="btn btn--ghost btn--sm file-btn">
+                  رفع الشعار
+                  <input type="file" id="logo-input" accept="image/png,image/jpeg,image/webp" hidden />
+                </label>
+                <button class="btn btn--danger btn--sm" type="button" id="logo-remove">إزالة</button>
+              </div>
+              <small>يفضّل صورة مربعة بخلفية شفافة (PNG)</small>
+            </div>
+            <div class="settings-fields">
+              <label class="field"><span>اسم المعرض</span><input name="exhibitTitle" required maxlength="120" /></label>
+              <label class="field"><span>العبارة التعريفية</span><input name="subtitle" maxlength="240" /></label>
+              <label class="field"><span>اسم المدرسة</span><input name="schoolName" maxlength="160" /></label>
+              <label class="field"><span>اسم المعلمة</span><input name="teacherName" maxlength="160" /></label>
+              <div class="form-actions">
+                <button class="btn btn--primary" type="submit">حفظ البيانات</button>
+              </div>
+            </div>
+          </form>
+        </section>
+
+        <section class="panel" aria-labelledby="art-h">
+          <div class="panel__head">
+            <div>
+              <h2 id="art-h">الأعمال الفنية <span class="count" id="art-count"></span></h2>
+              <p>رتّبي الأعمال بالأسهم؛ يظهر العمل الأول على يمين مدخل القاعة ثم تتناوب الجدران.</p>
+            </div>
+            <button class="btn btn--primary" id="add-btn" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg> إضافة عمل جديد
+            </button>
+          </div>
+          <ol class="art-list" id="art-list"></ol>
+          <p class="empty" id="art-empty" hidden>لا توجد أعمال بعد. ابدئي بإضافة أول عمل فني.</p>
+        </section>
+      </main>
+    </div>
+
+    <!-- نافذة إضافة/تعديل عمل -->
+    <dialog class="editor" id="editor">
+      <form method="dialog" id="editor-form">
+        <header class="editor__head">
+          <h2 id="editor-title">إضافة عمل جديد</h2>
+          <button class="icon-btn" type="button" id="editor-cancel-x" aria-label="إغلاق">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        </header>
+        <div class="editor__body">
+          <label class="drop" id="drop">
+            <img id="editor-preview" alt="" hidden />
+            <span class="drop__hint" id="drop-hint">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16" /></svg>
+              <span id="drop-text">اضغطي لاختيار صورة العمل أو اسحبيها هنا</span>
+              <small>JPG أو PNG أو WEBP</small>
+            </span>
+            <input type="file" id="editor-file" accept="image/png,image/jpeg,image/webp" hidden />
+          </label>
+          <div class="editor__fields">
+            <label class="field"><span>عنوان العمل *</span><input name="title" required maxlength="160" /></label>
+            <label class="field"><span>اسم الطالبة *</span><input name="studentName" required maxlength="160" /></label>
+            <label class="field"><span>الصف</span><input name="grade" maxlength="80" placeholder="مثال: الصف العاشر" /></label>
+            <label class="field"><span>وصف قصير</span><textarea name="description" rows="4" maxlength="1200" placeholder="فكرة العمل والخامات المستخدمة…"></textarea></label>
+          </div>
+        </div>
+        <p class="form-error" id="editor-error" role="alert"></p>
+        <footer class="editor__foot">
+          <button class="btn btn--ghost" type="button" id="editor-cancel">إلغاء</button>
+          <button class="btn btn--primary" type="submit" id="editor-save">حفظ العمل</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+    <script type="module" src="/src/admin.ts"></script>
+  </body>
+</html>

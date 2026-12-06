@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f4ecdf" />
+    <title>إبداعات طالباتنا | معرض الفنون البصرية الافتراضي</title>
+    <meta name="description" content="معرض افتراضي ثلاثي الأبعاد لأعمال الطالبات في مادة الفنون البصرية، بتصميم مستوحى من العمارة العُمانية." />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body class="is-welcome">
+    <!-- ============ الصفحة الترحيبية ============ -->
+    <main id="welcome" class="welcome" aria-labelledby="welcome-title">
+      <div class="welcome__pattern" aria-hidden="true"></div>
+      <div class="welcome__arch">
+        <div class="welcome__inner">
+          <div class="logo-slot" id="school-logo" aria-label="شعار المدرسة"></div>
+          <p class="welcome__school" id="school-name">&nbsp;</p>
+          <div class="ornament" aria-hidden="true"><span></span><i></i><span></span></div>
+          <h1 id="welcome-title" class="welcome__title">إبداعات طالباتنا</h1>
+          <p class="welcome__subtitle" id="welcome-subtitle">معرض افتراضي لأعمال الطالبات في مادة الفنون البصرية</p>
+          <p class="welcome__teacher">إشراف المعلمة: <strong id="teacher-name">&nbsp;</strong></p>
+          <button class="btn btn--primary btn--xl" id="enter-btn" type="button">
+            <span>دخول المعرض</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+          </button>
+          <p class="welcome__meta" id="welcome-meta">جارٍ تجهيز القاعة…</p>
+        </div>
+      </div>
+      <div class="welcome__strip" id="welcome-strip" aria-hidden="true"></div>
+      <footer class="welcome__footer">
+        <a href="/admin">لوحة الإدارة</a>
+      </footer>
+    </main>
+
+    <!-- ============ قاعة المعرض ============ -->
+    <section id="gallery" class="gallery" aria-label="قاعة المعرض الافتراضية" hidden>
+      <div id="stage" class="stage" tabindex="0" aria-label="مشهد القاعة ثلاثي الأبعاد"></div>
+
+      <header class="hud-top">
+        <div class="hud-brand">
+          <div class="hud-brand__logo" id="hud-logo"></div>
+          <div>
+            <strong id="hud-title">إبداعات طالباتنا</strong>
+            <small id="hud-school"></small>
+          </div>
+        </div>
+        <nav class="hud-actions" aria-label="أدوات المعرض">
+          <button class="chip-btn" id="index-btn" type="button" aria-controls="index-panel">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" /></svg>
+            <span>فهرس الأعمال</span>
+          </button>
+          <button class="chip-btn" id="help-btn" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01" /></svg>
+            <span class="hide-sm">التعليمات</span>
+          </button>
+          <button class="chip-btn" id="exit-btn" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10" /></svg>
+            <span class="hide-sm">الصفحة الرئيسية</span>
+          </button>
+        </nav>
+      </header>
+
+      <div class="focus-chip" id="focus-chip" hidden>
+        <div>
+          <strong id="focus-title"></strong>
+          <small id="focus-student"></small>
+        </div>
+        <button class="btn btn--primary btn--sm" id="focus-open" type="button">عرض التفاصيل</button>
+      </div>
+
+      <div class="controls" aria-label="أزرار التجوّل">
+        <div class="controls__pad">
+          <button class="pad-btn pad-btn--up" data-move="forward" type="button" aria-label="امشِ للأمام">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" /></svg><span>أمام</span>
+          </button>
+          <button class="pad-btn pad-btn--right" data-move="turnRight" type="button" aria-label="التفت يمينًا">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17a7 7 0 1 1 10-6" /><path d="M20 8l-3 3-3-3" /></svg><span>يمين</span>
+          </button>
+          <button class="pad-btn pad-btn--down" data-move="back" type="button" aria-label="امشِ للخلف">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" /></svg><span>خلف</span>
+          </button>
+          <button class="pad-btn pad-btn--left" data-move="turnLeft" type="button" aria-label="التفت يسارًا">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 17a7 7 0 1 0-10-6" /><path d="M4 8l3 3 3-3" /></svg><span>يسار</span>
+          </button>
+        </div>
+      </div>
+
+      <p class="kbd-hint hide-touch">استخدمي <kbd>↑</kbd> <kbd>↓</kbd> للمشي و<kbd>→</kbd> <kbd>←</kbd> للالتفات، واسحبي بالفأرة للنظر حولك</p>
+
+      <!-- شاشة التحميل -->
+      <div class="loader" id="loader">
+        <div class="loader__arch"><span id="loader-bar"></span></div>
+        <p id="loader-text">جارٍ تعليق اللوحات على الجدران…</p>
+      </div>
+
+      <!-- فهرس الأعمال -->
+      <aside class="index-panel" id="index-panel" aria-label="فهرس الأعمال" aria-hidden="true">
+        <div class="index-panel__head">
+          <h2>فهرس الأعمال</h2>
+          <button class="icon-btn" id="index-close" type="button" aria-label="إغلاق الفهرس">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        </div>
+        <p class="index-panel__hint">اختاري عملًا للانتقال إليه مباشرة داخل القاعة</p>
+        <ol class="index-list" id="index-list"></ol>
+      </aside>
+      <div class="scrim" id="scrim" hidden></div>
+
+      <!-- تعليمات -->
+      <div class="help" id="help" role="dialog" aria-modal="true" aria-labelledby="help-title" hidden>
+        <div class="help__card">
+          <h2 id="help-title">كيف تتجوّلين في المعرض؟</h2>
+          <ul>
+            <li><span class="help__ico">⌨️</span><div><strong>على الكمبيوتر</strong>اضغطي <kbd>↑</kbd> للأمام و<kbd>↓</kbd> للخلف، و<kbd>→</kbd> <kbd>←</kbd> للالتفات. يمكنك السحب بالفأرة للنظر حولك.</div></li>
+            <li><span class="help__ico">📱</span><div><strong>على الهاتف</strong>استخدمي أزرار التجوّل أسفل الشاشة، واسحبي بإصبعك على المشهد للالتفات.</div></li>
+            <li><span class="help__ico">🖼️</span><div><strong>مشاهدة الأعمال</strong>اضغطي على أي لوحة لعرضها مكبّرة مع عنوانها واسم الطالبة ووصفها.</div></li>
+            <li><span class="help__ico">📜</span><div><strong>فهرس الأعمال</strong>استخدمي زر «فهرس الأعمال» للانتقال مباشرة إلى أي لوحة.</div></li>
+          </ul>
+          <button class="btn btn--primary" id="help-close" type="button">ابدئي الجولة</button>
+        </div>
+      </div>
+
+      <!-- تفاصيل اللوحة -->
+      <div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-labelledby="viewer-title" hidden>
+        <div class="viewer__card">
+          <button class="icon-btn viewer__close" id="viewer-close" type="button" aria-label="إغلاق">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+          <figure class="viewer__figure">
+            <img id="viewer-img" alt="" />
+          </figure>
+          <div class="viewer__info">
+            <span class="viewer__count" id="viewer-count"></span>
+            <h2 id="viewer-title"></h2>
+            <p class="viewer__student"><span>الطالبة:</span> <strong id="viewer-student"></strong> <em id="viewer-grade"></em></p>
+            <p class="viewer__desc" id="viewer-desc"></p>
+            <div class="viewer__nav">
+              <button class="btn btn--ghost" id="viewer-prev" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg> السابقة
+              </button>
+              <button class="btn btn--ghost" id="viewer-next" type="button">
+                التالية <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
